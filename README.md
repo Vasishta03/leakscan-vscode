@@ -27,6 +27,14 @@ Open the command palette (`Ctrl+Shift+P` / `Cmd+Shift+P`):
 - **LeakScan: Scan Current File** - Scan the active file and show results
 - **LeakScan: Scan Workspace** - Scan all files in the workspace
 
+### Quick Fixes
+
+When a secret is detected, click the lightbulb icon (or press `Ctrl+.` / `Cmd+.`) to see available actions:
+
+- **Move secret to .env file** - Extracts the value to `.env`, replaces it with an environment variable reference, and adds `.env` to `.gitignore` automatically
+- **Suppress this finding** - Adds `# nosec` to the line to mark it as intentional
+- **How to rotate this secret** - Opens the provider's key management page so you can revoke and regenerate
+
 ### Suppress a finding
 
 Add any of these comments to suppress a specific line:

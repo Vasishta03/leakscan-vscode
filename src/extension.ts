@@ -1,5 +1,9 @@
 import * as vscode from "vscode";
 import { scanDocument, Finding } from "./scanner";
+import {
+  LeakScanCodeActionProvider,
+  registerCodeActionCommands,
+} from "./codeActions";
 
 let diagnosticCollection: vscode.DiagnosticCollection;
 let debounceTimer: NodeJS.Timeout | undefined;
@@ -15,6 +19,21 @@ export function activate(context: vscode.ExtensionContext) {
   diagnosticCollection =
     vscode.languages.createDiagnosticCollection("leakscan");
   context.subscriptions.push(diagnosticCollection);
+
+  // Register code action provider (quick fixes)
+  context.subscriptions.push(
+    vscode.languages.registerCodeActionsProvider(
+      { scheme: "file" },
+      new LeakScanCodeActionProvider(),
+      {
+        providedCodeActionKinds:
+          LeakScanCodeActionProvider.providedCodeActionKinds,
+      }
+    )
+  );
+
+  // Register quick fix commands
+  registerCodeActionCommands(context);
 
   context.subscriptions.push(
     vscode.workspace.onDidOpenTextDocument((doc) => {
