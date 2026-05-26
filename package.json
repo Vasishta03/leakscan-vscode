@@ -1,0 +1,87 @@
+{
+  "name": "leakscan",
+  "displayName": "LeakScan",
+  "description": "Detect leaked API keys and secrets in your code as you type. Highlights 80+ secret patterns including AWS, GitHub, Stripe, OpenAI, and more.",
+  "version": "0.1.0",
+  "publisher": "vasishta03",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Vasishta03/leakscan-vscode"
+  },
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Linters",
+    "Other"
+  ],
+  "keywords": [
+    "security",
+    "secrets",
+    "api-keys",
+    "leaks",
+    "scanner",
+    "credential",
+    "devops"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "leakscan.scanWorkspace",
+        "title": "LeakScan: Scan Workspace"
+      },
+      {
+        "command": "leakscan.scanCurrentFile",
+        "title": "LeakScan: Scan Current File"
+      }
+    ],
+    "configuration": {
+      "title": "LeakScan",
+      "properties": {
+        "leakscan.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable or disable LeakScan."
+        },
+        "leakscan.scanOnSave": {
+          "type": "boolean",
+          "default": true,
+          "description": "Scan files automatically when saved."
+        },
+        "leakscan.scanOnType": {
+          "type": "boolean",
+          "default": true,
+          "description": "Scan files as you type (with debounce)."
+        },
+        "leakscan.severityThreshold": {
+          "type": "string",
+          "enum": ["CRITICAL", "HIGH", "MEDIUM", "LOW"],
+          "default": "LOW",
+          "description": "Minimum severity level to report."
+        },
+        "leakscan.ignorePaths": {
+          "type": "array",
+          "default": ["**/node_modules/**", "**/.git/**", "**/dist/**", "**/build/**", "**/__pycache__/**", "**/.venv/**"],
+          "description": "Glob patterns for paths to ignore."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "lint": "eslint src --ext ts"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.80.0",
+    "@types/node": "^20.0.0",
+    "typescript": "^5.3.0",
+    "@vscode/vsce": "^3.0.0"
+  }
+}
