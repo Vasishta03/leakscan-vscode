@@ -1,10 +1,15 @@
 {
   "name": "leakscan",
   "displayName": "LeakScan",
-  "description": "Detect leaked API keys and secrets in your code as you type. Highlights 80+ secret patterns including AWS, GitHub, Stripe, OpenAI, and more.",
-  "version": "0.1.0",
+  "description": "Highlights leaked API keys and secrets as you type. 208 rules shared with the leakscan CLI, with rule IDs, blast radius and rotation links.",
+  "version": "0.2.0",
   "publisher": "vasishta03",
   "license": "MIT",
+  "icon": "images/icon.png",
+  "galleryBanner": {
+    "color": "#0d1117",
+    "theme": "dark"
+  },
   "repository": {
     "type": "git",
     "url": "https://github.com/Vasishta03/leakscan-vscode"
@@ -19,11 +24,14 @@
   "keywords": [
     "security",
     "secrets",
+    "secret-scanning",
     "api-keys",
+    "credentials",
     "leaks",
-    "scanner",
-    "credential",
-    "devops"
+    "devsecops",
+    "gitleaks",
+    "trufflehog",
+    "leakscan"
   ],
   "activationEvents": [
     "onStartupFinished"
@@ -60,13 +68,25 @@
         },
         "leakscan.severityThreshold": {
           "type": "string",
-          "enum": ["CRITICAL", "HIGH", "MEDIUM", "LOW"],
-          "default": "LOW",
-          "description": "Minimum severity level to report."
+          "enum": [
+            "CRITICAL",
+            "HIGH",
+            "MEDIUM",
+            "LOW"
+          ],
+          "default": "MEDIUM",
+          "description": "Minimum severity to report. LOW also shows PEM certificates."
         },
         "leakscan.ignorePaths": {
           "type": "array",
-          "default": ["**/node_modules/**", "**/.git/**", "**/dist/**", "**/build/**", "**/__pycache__/**", "**/.venv/**"],
+          "default": [
+            "**/node_modules/**",
+            "**/.git/**",
+            "**/dist/**",
+            "**/build/**",
+            "**/__pycache__/**",
+            "**/.venv/**"
+          ],
           "description": "Glob patterns for paths to ignore."
         }
       }
@@ -83,5 +103,9 @@
     "@types/node": "^20.0.0",
     "typescript": "^5.3.0",
     "@vscode/vsce": "^3.0.0"
+  },
+  "homepage": "https://vasishta03.github.io/leakscan/",
+  "bugs": {
+    "url": "https://github.com/Vasishta03/leakscan-vscode/issues"
   }
 }

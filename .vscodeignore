@@ -1,0 +1,8 @@
+.code-review-graph/**
+src/**
+out/**/*.map
+tsconfig.json
+.gitignore
+*.vsix
+node_modules/**
+images/.gitkeep

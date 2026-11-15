@@ -1,5 +1,27 @@
 import * as vscode from "vscode";
 import * as path from "path";
+import { PATTERNS } from "./patterns";
+
+const HASH_COMMENT = new Set(["python", "shellscript", "yaml", "dockerfile", "ruby", "perl", "r", "toml",
+  "properties", "makefile", "powershell", "dotenv", "ini", "elixir", "julia", "coffeescript"]);
+const DASH_COMMENT = new Set(["sql", "lua", "haskell"]);
+
+function ruleId(diagnostic: vscode.Diagnostic): string {
+  const code = diagnostic.code;
+  return typeof code === "object" && code !== null ? String(code.value) : String(code ?? "");
+}
+
+function ignoreComment(document: vscode.TextDocument, id: string): string {
+  const lang = document.languageId;
+  const name = path.basename(document.fileName);
+  if (HASH_COMMENT.has(lang) || name.startsWith(".env") || name === "Dockerfile") {
+    return `  # leakscan:ignore ${id}`;
+  }
+  if (DASH_COMMENT.has(lang)) {
+    return `  -- leakscan:ignore ${id}`;
+  }
+  return `  // leakscan:ignore ${id}`;
+}
 
 export class LeakScanCodeActionProvider implements vscode.CodeActionProvider {
   public static readonly providedCodeActionKinds = [
@@ -32,9 +54,10 @@ export class LeakScanCodeActionProvider implements vscode.CodeActionProvider {
       moveToEnv.isPreferred = true;
       actions.push(moveToEnv);
 
-      // Action 2: Suppress with nosec comment
+      // Action 2: Suppress this rule on this line
+      const id = ruleId(diagnostic);
       const suppress = new vscode.CodeAction(
-        "Suppress this finding (add # nosec)",
+        `Ignore ${id} on this line`,
         vscode.CodeActionKind.QuickFix
       );
       suppress.edit = new vscode.WorkspaceEdit();
@@ -43,7 +66,7 @@ export class LeakScanCodeActionProvider implements vscode.CodeActionProvider {
         diagnostic.range.start.line,
         line.text.length
       );
-      suppress.edit.insert(document.uri, lineEnd, "  # nosec");
+      suppress.edit.insert(document.uri, lineEnd, ignoreComment(document, id));
       suppress.diagnostics = [diagnostic];
       actions.push(suppress);
 
@@ -55,7 +78,7 @@ export class LeakScanCodeActionProvider implements vscode.CodeActionProvider {
       rotateInfo.command = {
         command: "leakscan.showRotationGuide",
         title: "Show rotation guide",
-        arguments: [diagnostic.code as string],
+        arguments: [ruleId(diagnostic)],
       };
       rotateInfo.diagnostics = [diagnostic];
       actions.push(rotateInfo);
@@ -176,46 +199,10 @@ export function registerCodeActionCommands(
   context.subscriptions.push(
     vscode.commands.registerCommand(
       "leakscan.showRotationGuide",
-      (secretType: string) => {
-        const guides: Record<string, string> = {
-          "GitHub Personal Token":
-            "https://github.com/settings/tokens",
-          "GitHub OAuth Token":
-            "https://github.com/settings/developers",
-          "AWS Access Key ID":
-            "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html#Using_RotateAccessKey",
-          "OpenAI API Key":
-            "https://platform.openai.com/api-keys",
-          "Anthropic API Key":
-            "https://console.anthropic.com/settings/keys",
-          "Stripe Live Secret Key":
-            "https://dashboard.stripe.com/apikeys",
-          "SendGrid API Key":
-            "https://app.sendgrid.com/settings/api_keys",
-          "Slack Bot Token":
-            "https://api.slack.com/apps",
-          "Vercel Token":
-            "https://vercel.com/account/tokens",
-          "Supabase API Key":
-            "https://supabase.com/dashboard/project/_/settings/api",
-          "HuggingFace Token":
-            "https://huggingface.co/settings/tokens",
-          "NPM Access Token":
-            "https://www.npmjs.com/settings/~/tokens",
-          "GitLab Personal Token":
-            "https://gitlab.com/-/user_settings/personal_access_tokens",
-          "Telegram Bot Token":
-            "https://core.telegram.org/bots#how-do-i-create-a-bot",
-          "Google API Key":
-            "https://console.cloud.google.com/apis/credentials",
-          "DigitalOcean Token":
-            "https://cloud.digitalocean.com/account/api/tokens",
-          "Sentry Auth Token":
-            "https://sentry.io/settings/account/api/auth-tokens/",
-        };
-
+      (id: string) => {
+        const pattern = PATTERNS.find((p) => p.id === id || p.name === id);
         const url =
-          guides[secretType] ||
+          pattern?.rotationUrl ||
           "https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository";
 
         vscode.env.openExternal(vscode.Uri.parse(url));

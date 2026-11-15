@@ -1,77 +1,58 @@
-# LeakScan for VS Code
+# leakscan for VS Code
 
-Detect leaked API keys and secrets in your code as you type. Highlights 80+ secret patterns with inline warnings and Problems panel integration.
+Highlights leaked API keys, tokens and private keys while you type, before they reach a commit.
 
-## Features
+It uses the same 208 rules as the [leakscan CLI](https://github.com/Vasishta03/leakscan), with the same rule IDs,
+placeholder filtering and checksum validation. A finding in the editor means the same thing as a finding in CI.
 
-- Real-time scanning as you type (debounced, zero lag)
-- Highlights secrets with severity-colored underlines (red for critical/high, yellow for medium)
-- Findings show up in the Problems panel with full context
-- "Scan Workspace" command to check your entire project at once
-- 80+ patterns covering all major providers
-- Inline suppression with `# nosec` or `# gitleaks:allow`
-- Configurable severity threshold, ignored paths, and scan triggers
+## What you get
 
-## Detected Secrets
+- Red or yellow squiggles on secrets, and an entry in the Problems panel with the rule ID and blast radius
+- Click the rule ID (for example `LS-STRIPE-001`) to open its docs page
+- Quick fixes:
+  - **Move secret to .env file**: moves the value into `.env`, replaces it with an environment variable lookup, and adds `.env` to `.gitignore`
+  - **Ignore LS-XXX-000 on this line**: adds a `leakscan:ignore` comment in the right syntax for the language
+  - **How to rotate this secret**: opens the provider's key page
+- **leakscan: Scan Workspace** and **leakscan: Scan Current File** commands
+- Placeholders like `EXAMPLE`, `changeme` and `${VAR}` are ignored, and fake GitHub tokens (bad checksum) aren't flagged
 
-AWS, GCP, Azure, GitHub, GitLab, Stripe, OpenAI, Anthropic, HuggingFace, Telegram, Discord, Slack, SendGrid, Mailgun, npm, PyPI, Shopify, DigitalOcean, Vercel, Supabase, PlanetScale, Grafana, Sentry, Doppler, Postman, Linear, HashiCorp Vault, Flutterwave, Infisical, Google API keys, JWTs, database URLs, hardcoded passwords, and more.
-
-## Usage
-
-The extension activates automatically. Open any file and leaked secrets will be highlighted immediately.
-
-### Commands
-
-Open the command palette (`Ctrl+Shift+P` / `Cmd+Shift+P`):
-
-- **LeakScan: Scan Current File** - Scan the active file and show results
-- **LeakScan: Scan Workspace** - Scan all files in the workspace
-
-### Quick Fixes
-
-When a secret is detected, click the lightbulb icon (or press `Ctrl+.` / `Cmd+.`) to see available actions:
-
-- **Move secret to .env file** - Extracts the value to `.env`, replaces it with an environment variable reference, and adds `.env` to `.gitignore` automatically
-- **Suppress this finding** - Adds `# nosec` to the line to mark it as intentional
-- **How to rotate this secret** - Opens the provider's key management page so you can revoke and regenerate
-
-### Suppress a finding
-
-Add any of these comments to suppress a specific line:
+## Suppressing a line
 
 ```python
-API_KEY = "sk_live_abc123..."  # nosec
-TOKEN = "ghp_..."  # gitleaks:allow
-SECRET = "..."  # secretscanner:allow
+API_KEY = "sk_live_..."   # leakscan:ignore LS-STRIPE-001
+TOKEN = "ghp_..."         # leakscan:ignore
 ```
 
-## Configuration
+`# nosec` and `# gitleaks:allow` also work.
 
-| Setting | Default | Description |
-|---------|---------|-------------|
-| `leakscan.enabled` | `true` | Enable or disable the extension |
-| `leakscan.scanOnSave` | `true` | Scan files when saved |
-| `leakscan.scanOnType` | `true` | Scan as you type (500ms debounce) |
-| `leakscan.severityThreshold` | `LOW` | Minimum severity to report (CRITICAL, HIGH, MEDIUM, LOW) |
-| `leakscan.ignorePaths` | `["**/node_modules/**", ...]` | Glob patterns for paths to skip |
+## Settings
 
-## Installation
+| Setting | Default | |
+|---|---|---|
+| `leakscan.enabled` | `true` | Turn the extension on or off |
+| `leakscan.scanOnSave` | `true` | Scan when a file is saved |
+| `leakscan.scanOnType` | `true` | Scan as you type (500 ms debounce) |
+| `leakscan.severityThreshold` | `MEDIUM` | Lowest severity to show |
+| `leakscan.ignorePaths` | `node_modules`, `.git`, `dist`, ... | Globs to skip in workspace scans |
 
-Search "LeakScan" in the VS Code Extensions panel, or:
+## Install
+
+Search for "leakscan" in the Extensions view, or run:
 
 ```bash
 code --install-extension vasishta03.leakscan
 ```
 
-## Companion CLI
+## The CLI
 
-For git history scanning, CI/CD integration, and GitHub profile scanning, use the [leakscan CLI](https://github.com/Vasishta03/secret-scanner):
+The extension covers files open in the editor. For git history, pull request diffs, notebooks, Docker images,
+pre-commit hooks and CI, use the CLI:
 
 ```bash
-pip install leakscan
-leakscan scan . --history --verify
+pipx install leakscan
+leakscan scan . --history
 ```
 
-## License
+Nothing leaves your machine. The extension makes no network calls.
 
-MIT
+MIT licensed.

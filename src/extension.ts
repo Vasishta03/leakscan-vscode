@@ -166,12 +166,15 @@ function runScan(document: vscode.TextDocument): Finding[] {
   const diagnostics: vscode.Diagnostic[] = findings.map((finding) => {
     const diagnostic = new vscode.Diagnostic(
       finding.range,
-      `[${finding.pattern.severity}] ${finding.pattern.name}: ${finding.pattern.description}`,
+      `[${finding.pattern.severity}] ${finding.pattern.name}. Blast radius: ${finding.pattern.blastRadius}.`,
       SEVERITY_MAP[finding.pattern.severity] ??
         vscode.DiagnosticSeverity.Warning
     );
     diagnostic.source = "LeakScan";
-    diagnostic.code = finding.pattern.name;
+    diagnostic.code = {
+      value: finding.pattern.id,
+      target: vscode.Uri.parse(`https://vasishta03.github.io/leakscan/rules/${finding.pattern.id}/`),
+    };
     return diagnostic;
   });
 
